@@ -5,10 +5,18 @@ on:
     branches: [master]
   workflow_dispatch:
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-sg350h:
     name: star_sg350h
     runs-on: ubuntu-latest
+    timeout-minutes: 330
+    container:
+      image: ghcr.io/openwrt/buildbot/buildworker-v3.8.0:v9
+      options: --privileged
     steps:
       - name: Hello
-        run: echo "workflow file parses"
+        run: echo "container step works"
