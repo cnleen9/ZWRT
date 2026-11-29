@@ -3,6 +3,7 @@ name: build
 on:
   push:
     branches: [master]
+  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -13,6 +14,7 @@ jobs:
   build-sg350h:
     name: star_sg350h (patched kernel)
     runs-on: ubuntu-latest
+    # Full OpenWrt build incl. cross-toolchain from source: allow up to 5.5h.
     timeout-minutes: 330
     container:
       image: ghcr.io/openwrt/buildbot/buildworker-v3.8.0:v9
@@ -22,5 +24,55 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
-      - name: Hello
-        run: echo "checkout step works"
+
+      - name: Free disk space
+        run: |
+          df -h /
+          # build_dir grows large; keep an eye on it during long builds.
+          du -sh build_dir 2>/dev/null || true
+
+      - name: Feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Configure star_sg350h
+        run: |
+          cat > .config <<'EOF'
+CONFIG_TARGET_zte=y
+CONFIG_TARGET_zte_zx279133=y
+CONFIG_TARGET_zte_zx279133_DEVICE_star_sg350h=y
+EOF
+          make defconfig
+
+      - name: Download sources
+        run: |
+          make download -j$(nproc)
+          df -h /
+          # Toolchain builds from source for new kernels; if this fills the
+          # runner disk, drop feeds/build leftovers or switch to a larger runner.
+
+      - name: Build
+        run: |
+          # Stamp the compile time into VERSION_NUMBER (see include/version.mk);
+          # GNU make imports environment variables, so the image metadata and
+          # /etc/openwrt_release carry "25.12.1-rYYYYMMDD-HHMM" (UTC).
+          export BUILD_TIMESTAMP="$(date -u +%Y%m%d-%H%M)"
+          echo "BUILD_TIMESTAMP=$BUILD_TIMESTAMP"
+          make -j$(nproc)
+
+      - name: Collect firmware
+        if: always()
+        run: |
+          mkdir -p out
+          cp bin/targets/zte/zx279133/star_sg350h-*.bin out/ 2>/dev/null || true
+          cp bin/targets/zte/zx279133/*.initramfs*.bin out/ 2>/dev/null || true
+          ls -la out/
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sg350h-firmware-run${{ github.run_id }}
+          path: out/*.bin
+          retention-days: 14
