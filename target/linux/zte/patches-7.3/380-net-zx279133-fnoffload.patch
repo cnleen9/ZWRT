@@ -300,7 +300,7 @@ Subject: [PATCH] net: zte: add ZX279133 flowtable offload frontend (VLAN, PPPoE,
 +}
 --- /dev/null
 +++ b/drivers/net/ethernet/zte/zx279133-offload.c
-@@ -0,0 +1,2898 @@
+@@ -0,0 +1,2901 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/* ZTE ZX279133 NPPT IPv4/IPv6 flow-table offload. */
 +
