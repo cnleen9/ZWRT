@@ -54,6 +54,9 @@ jobs:
           # GNU make imports environment variables, so the image metadata and
           # /etc/openwrt_release carry "25.12.1-rYYYYMMDD-HHMM" (UTC).
           export BUILD_TIMESTAMP="$(date -u +%Y%m%d-%H%M)"
+          # Actions runners run as root; gnulib-based host tools (tar-1.35)
+          # refuse configure as root without this.
+          export FORCE_UNSAFE_CONFIGURE=1
           echo "BUILD_TIMESTAMP=$BUILD_TIMESTAMP"
           # tee output so failures leave a readable log behind.
           # V=s shows the actual compiler commands for tools/* failures.
