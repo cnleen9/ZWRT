@@ -38,11 +38,7 @@ jobs:
 
       - name: Configure star_sg350h
         run: |
-          cat > .config <<'EOF'
-CONFIG_TARGET_zte=y
-CONFIG_TARGET_zte_zx279133=y
-CONFIG_TARGET_zte_zx279133_DEVICE_star_sg350h=y
-EOF
+          printf 'CONFIG_TARGET_zte=y\nCONFIG_TARGET_zte_zx279133=y\nCONFIG_TARGET_zte_zx279133_DEVICE_star_sg350h=y\n' > .config
           make defconfig
 
       - name: Download sources
