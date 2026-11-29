@@ -300,7 +300,7 @@ Subject: [PATCH] net: zte: add ZX279133 flowtable offload frontend (VLAN, PPPoE,
 +}
 --- /dev/null
 +++ b/drivers/net/ethernet/zte/zx279133-offload.c
-@@ -0,0 +1,2879 @@
+@@ -0,0 +1,2898 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/* ZTE ZX279133 NPPT IPv4/IPv6 flow-table offload. */
 +
@@ -2687,10 +2687,32 @@ Subject: [PATCH] net: zte: add ZX279133 flowtable offload frontend (VLAN, PPPoE,
 +{
 +	struct zx279133_flow_offload *offload =
 +		container_of(ref, struct zx279133_flow_offload, ref);
++	/*
++	 * Do not rely on having gone through detach(): mark the instance
++	 * dead so the inetaddr notifier cannot reschedule addr_work, then
++	 * quiesce it before any resource below is destroyed. addr_work
++	 * self-reschedules on -EAGAIN while !detached (see 2917).
++	 */
++	WRITE_ONCE(offload->detached, true);
++	cancel_delayed_work_sync(&offload->addr_work);
 +
 +#ifdef CONFIG_DEBUG_FS
 +	kfree(offload->diag.events);
 +#endif
++	/*
++	 * detach() drains the table before the last put and refuses to
++	 * release when entries remain. A kref callback cannot take
++	 * offload->lock or touch the NPU, so entries left here (only
++	 * reachable if a future path drops the last reference without
++	 * detach()) must not be dropped silently: keep them and their
++	 * ZCAM/host/wanid/meter allocations alive and report loudly,
++	 * mirroring detach()'s quarantine contract.
++	 */
++	if (!xa_empty(&offload->flows)) {
++		dev_err(offload->dev,
++			"uncleared flows at release; offload retained\n");
++		return;
++	}
 +	rhashtable_destroy(&offload->reply_flows);
 +	rhashtable_destroy(&offload->key_flows);
 +	xa_destroy(&offload->flows);

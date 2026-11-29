@@ -28,6 +28,12 @@ sanitize = $(call tolower,$(subst _,-,$(subst $(space),-,$(1))))
 
 VERSION_NUMBER:=$(call qstrip,$(CONFIG_VERSION_NUMBER))
 VERSION_NUMBER:=$(if $(VERSION_NUMBER),$(VERSION_NUMBER),25.12.1)
+# CI builds stamp the compile time so flashed images are traceable:
+# DISTRIB_RELEASE and the sysupgrade filename carry the timestamp.
+# Format: YYYYMMDD-HHMM (UTC), no colons, safe for filenames.
+ifdef BUILD_TIMESTAMP
+VERSION_NUMBER:=$(VERSION_NUMBER)-r$(BUILD_TIMESTAMP)
+endif
 
 VERSION_CODE:=$(call qstrip,$(CONFIG_VERSION_CODE))
 VERSION_CODE:=$(if $(VERSION_CODE),$(VERSION_CODE),$(REVISION))
