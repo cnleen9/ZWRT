@@ -525,9 +525,15 @@ $(shell \
       git rev-list --count HEAD .; \
     fi; \
   else \
-    secs="$$(($(SOURCE_DATE_EPOCH) % 86400))"; \
-    date="$$(date --utc --date="@$(SOURCE_DATE_EPOCH)" "+%y%m%d")"; \
-    printf '%s.%05d' "$$date" "$$secs"; \
+    # apk validates package versions against uint16 components; the old
+    # YYMMDD.SSSSS fallback (e.g. 261129.54635) overflows 65535 and is
+    # rejected ("package version is invalid"). Days since
+    # SOURCE_DATE_EPOCH fit uint16 until 2089 and keep reproducible
+    # builds deterministic. Fall back to wall-clock time when even
+    # SOURCE_DATE_EPOCH is unset (get_source_date_epoch.sh can emit "").
+    epoch="$(SOURCE_DATE_EPOCH)"; \
+    [ -n "$$epoch" ] || epoch="$$(date -u +%s)"; \
+    printf '%05d' "$$(( $$epoch / 86400 ))"; \
   fi; \
 )
 endef
