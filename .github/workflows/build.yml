@@ -56,7 +56,8 @@ jobs:
           export BUILD_TIMESTAMP="$(date -u +%Y%m%d-%H%M)"
           echo "BUILD_TIMESTAMP=$BUILD_TIMESTAMP"
           # tee output so failures leave a readable log behind.
-          make -j$(nproc) 2>&1 | tee build.log
+          # V=s shows the actual compiler commands for tools/* failures.
+          make -j$(nproc) V=s 2>&1 | tee build.log
           exit ${PIPESTATUS[0]}
 
       - name: Collect firmware
