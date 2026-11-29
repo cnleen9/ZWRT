@@ -55,7 +55,9 @@ jobs:
           # /etc/openwrt_release carry "25.12.1-rYYYYMMDD-HHMM" (UTC).
           export BUILD_TIMESTAMP="$(date -u +%Y%m%d-%H%M)"
           echo "BUILD_TIMESTAMP=$BUILD_TIMESTAMP"
-          make -j$(nproc)
+          # tee output so failures leave a readable log behind.
+          make -j$(nproc) 2>&1 | tee build.log
+          exit ${PIPESTATUS[0]}
 
       - name: Collect firmware
         if: always()
@@ -70,5 +72,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sg350h-firmware-run${{ github.run_id }}
-          path: out/*.bin
+          path: |
+            out/*.bin
+            build.log
           retention-days: 14
