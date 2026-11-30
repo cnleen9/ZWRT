@@ -107,8 +107,7 @@ jobs:
         if: always()
         run: |
           mkdir -p out
-          cp bin/targets/zte/zx279133/star_sg350h-*.bin out/ 2>/dev/null || true
-          cp bin/targets/zte/zx279133/*.initramfs*.bin out/ 2>/dev/null || true
+          cp bin/targets/zte/zx279133/*sg350h*.bin out/ 2>/dev/null || true
           ls -la out/
 
       - name: Upload artifacts
