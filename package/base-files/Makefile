@@ -15,10 +15,16 @@ PKG_NAME:=base-files
 PKG_FLAGS:=nonshared
 PKG_RELEASE:=$(COMMITCOUNT)
 
-# apk only accepts hex digits after '~' in package versions; a non-git
-# build yields REVISION=unknown which would make "$(PKG_RELEASE)~unknown"
-# invalid. Drop the suffix in that case.
+# apk requires <digits>[~<hex>] package versions. Derive both parts straight
+# from REVISION: COMMITCOUNT can expand empty when this Makefile is parsed
+# by metadata sub-makes in a git-less context, while REVISION is reliably
+# computed at build time (observed: PKG_RELEASE empty, REVISION=r38007-07a66ad8ab).
 BF_REV:=$(lastword $(subst -, ,$(REVISION)))
+BF_CNT:=$(patsubst r%,%,$(word 1,$(subst -, ,$(REVISION))))
+BF_CNT:=$(if $(filter unknown empty,$(BF_CNT)),1,$(BF_CNT))
+# apk only accepts hex digits after '~'; drop the suffix unless it is pure hex.
+BF_REV:=$(if $(filter unknown empty,$(BF_REV)),,$(BF_REV))
+BF_REV_HEX:=$(shell echo "$(BF_REV)" | grep -qE "^[0-9a-f]+$$" && echo "$(BF_REV)")
 
 PKG_FILE_DEPENDS:=$(PLATFORM_DIR)/ $(GENERIC_PLATFORM_DIR)/base-files/
 PKG_BUILD_DEPENDS:=usign/host ucert/host
@@ -51,7 +57,7 @@ define Package/base-files
 	+SELINUX:busybox-selinux +!SELINUX:busybox
   TITLE:=Base filesystem for OpenWrt
   URL:=http://openwrt.org/
-  VERSION:=$(if $(filter unknown empty,$(BF_REV)),$(PKG_RELEASE),$(PKG_RELEASE)~$(BF_REV))
+  VERSION:=$(BF_CNT)$(if $(BF_REV_HEX),~$(BF_REV_HEX))
 endef
 
 define Package/base-files/conffiles
@@ -261,7 +267,7 @@ ifneq ($(CONFIG_USE_APK),)
 
 	rm -f $(1)/etc/uci-defaults/13_fix-group-user
 	rm -f $(1)/sbin/pkg_check
-	echo $(if $(filter unknown empty,$(BF_REV)),$(PKG_RELEASE),$(PKG_RELEASE)~$(BF_REV)) >$(STAGING_DIR)/base-files.version
+	echo $(BF_CNT)$(if $(BF_REV_HEX),~$(BF_REV_HEX)) >$(STAGING_DIR)/base-files.version
 else
 	$(if $(CONFIG_CLEAN_IPKG),, \
 		mkdir -p $(1)/etc/opkg; \
