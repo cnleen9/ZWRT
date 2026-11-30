@@ -15,6 +15,11 @@ PKG_NAME:=base-files
 PKG_FLAGS:=nonshared
 PKG_RELEASE:=$(COMMITCOUNT)
 
+# apk only accepts hex digits after '~' in package versions; a non-git
+# build yields REVISION=unknown which would make "$(PKG_RELEASE)~unknown"
+# invalid. Drop the suffix in that case.
+BF_REV:=$(lastword $(subst -, ,$(REVISION)))
+
 PKG_FILE_DEPENDS:=$(PLATFORM_DIR)/ $(GENERIC_PLATFORM_DIR)/base-files/
 PKG_BUILD_DEPENDS:=usign/host ucert/host
 PKG_LICENSE:=GPL-2.0
@@ -46,7 +51,7 @@ define Package/base-files
 	+SELINUX:busybox-selinux +!SELINUX:busybox
   TITLE:=Base filesystem for OpenWrt
   URL:=http://openwrt.org/
-  VERSION:=$(PKG_RELEASE)~$(lastword $(subst -, ,$(REVISION)))
+  VERSION:=$(if $(filter unknown empty,$(BF_REV)),$(PKG_RELEASE),$(PKG_RELEASE)~$(BF_REV))
 endef
 
 define Package/base-files/conffiles
@@ -256,7 +261,7 @@ ifneq ($(CONFIG_USE_APK),)
 
 	rm -f $(1)/etc/uci-defaults/13_fix-group-user
 	rm -f $(1)/sbin/pkg_check
-	echo $(PKG_RELEASE)~$(lastword $(subst -, ,$(REVISION))) >$(STAGING_DIR)/base-files.version
+	echo $(if $(filter unknown empty,$(BF_REV)),$(PKG_RELEASE),$(PKG_RELEASE)~$(BF_REV)) >$(STAGING_DIR)/base-files.version
 else
 	$(if $(CONFIG_CLEAN_IPKG),, \
 		mkdir -p $(1)/etc/opkg; \
