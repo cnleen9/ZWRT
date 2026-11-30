@@ -29,6 +29,12 @@ jobs:
 
       - name: Git sanity
         run: |
+          # Actions runners run as root while the checkout may be owned
+          # by another uid; git's ownership check refuses such repos
+          # ("detected dubious ownership") which breaks REVISION /
+          # COMMITCOUNT detection during make.
+          git config --global --add safe.directory /__w/ZWRT
+          git config --global --add safe.directory /__w/ZWRT/ZWRT
           echo "git version: $(git --version 2>&1)"
           git rev-parse --is-inside-work-tree 2>&1 && echo "inside work tree: yes" || echo "inside work tree: NO"
           git log -1 --no-show-signature >/dev/null 2>&1 && echo "git log: OK" || echo "git log: FAILED"
