@@ -84,14 +84,23 @@ jobs:
           # (e.g. 261129.54635) which apk rejects: its version components
           # are uint16 and 261129 overflows. Without a working git,
           # force a small COMMITCOUNT so base-files gets a valid version.
+          # NOTE: this job runs inside the buildworker container, where step
+          # scripts execute under sh (dash). Avoid bash-only constructs such
+          # as ${PIPESTATUS[0]} (dash aborts with "Bad substitution" and the
+          # step fails even when make succeeded). Capture make's exit code
+          # directly by redirecting to a temp file, then stream it through
+          # tee so build.log still gets the full output.
+          BUILD_LOG="$(mktemp)"
           if git log -1 --no-show-signature >/dev/null 2>&1; then
-            make -j$(nproc) V=s 2>&1 | tee -a build.log
-            rc=${PIPESTATUS[0]}
+            make -j$(nproc) V=s >"$BUILD_LOG" 2>&1
+            rc=$?
           else
             echo "WARN: git unusable during build; forcing COMMITCOUNT=1"
-            make -j$(nproc) COMMITCOUNT=1 V=s 2>&1 | tee -a build.log
-            rc=${PIPESTATUS[0]}
+            make -j$(nproc) COMMITCOUNT=1 V=s >"$BUILD_LOG" 2>&1
+            rc=$?
           fi
+          tee -a build.log <"$BUILD_LOG"
+          rm -f "$BUILD_LOG"
           exit $rc
 
       - name: Collect firmware
