@@ -12,12 +12,12 @@ on reload/teardown, not only from detach().
   offload->lock or touch the NPU, so retained ZCAM/host/wanid/meter
   allocations stay alive and are reported via dev_err.
 
-This patch must stay after 425: earlier patches in the series reference
-offload.c line numbers that an insertion inside 380 would offset.
+Regenerated against the post-9c07e71 patch chain (upstream flowtable
+teardown fix shifted offload.c by 6 lines).
 
 --- a/drivers/net/ethernet/zte/zx279133-offload.c
 +++ b/drivers/net/ethernet/zte/zx279133-offload.c
-@@ -2646,10 +2646,32 @@
+@@ -2652,13 +2652,34 @@
  {
  	struct zx279133_flow_offload *offload =
  		container_of(ref, struct zx279133_flow_offload, ref);
@@ -49,4 +49,7 @@ offload.c line numbers that an insertion inside 380 would offset.
 +	}
  	rhashtable_destroy(&offload->reply_flows);
  	rhashtable_destroy(&offload->key_flows);
+-	rhashtable_destroy(&offload->key_flows);
  	xa_destroy(&offload->flows);
+ 	bitmap_free(offload->ddr_used);
+ 	zte_nppt_put(offload->np);
