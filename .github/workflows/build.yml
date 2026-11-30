@@ -70,16 +70,20 @@ jobs:
           # tee output so failures leave a readable log behind.
           # V=s shows the actual compiler commands for tools/* failures.
           #
+          # Diagnose git state up front: REVISION/COMMITCOUNT (which decide
+          # every apk package version) both come from git.
+          echo "git: $(git rev-parse --is-inside-work-tree 2>&1) HEAD=$(git rev-parse --short HEAD 2>&1)" | tee -a build.log
+          #
           # commitcount()'s non-git fallback emits YYMMDD.SSSSS versions
           # (e.g. 261129.54635) which apk rejects: its version components
           # are uint16 and 261129 overflows. Without a working git,
           # force a small COMMITCOUNT so base-files gets a valid version.
           if git log -1 --no-show-signature >/dev/null 2>&1; then
-            make -j$(nproc) V=s 2>&1 | tee build.log
+            make -j$(nproc) V=s 2>&1 | tee -a build.log
             rc=${PIPESTATUS[0]}
           else
             echo "WARN: git unusable during build; forcing COMMITCOUNT=1"
-            make -j$(nproc) COMMITCOUNT=1 V=s 2>&1 | tee build.log
+            make -j$(nproc) COMMITCOUNT=1 V=s 2>&1 | tee -a build.log
             rc=${PIPESTATUS[0]}
           fi
           exit $rc
