@@ -196,6 +196,7 @@
 
 &pcie0 {
 	status = "okay";
+	reset-gpios = <&gpio3 5 GPIO_ACTIVE_LOW>;
 
 	pcie@0,0 {
 		device_type = "pci";
@@ -220,6 +221,7 @@
 
 &pcie1 {
 	status = "okay";
+	reset-gpios = <&gpio3 7 GPIO_ACTIVE_LOW>;
 
 	pcie@0,0 {
 		device_type = "pci";
