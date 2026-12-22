@@ -210,7 +210,7 @@ Subject: [PATCH] PCI: dwc: add ZX279128S PCIe host controller driver
 +		return dev_err_probe(dev, PTR_ERR(pcie->phy),
 +				     "failed to get pcie phy\n");
 +
-+	dev_info(dev, "Z500 PCIe host entering PHY initialization\n");
++	dev_dbg(dev, "entering PHY initialization\n");
 +	return dw_pcie_host_init(&pcie->pci.pp);
 +}
 +
