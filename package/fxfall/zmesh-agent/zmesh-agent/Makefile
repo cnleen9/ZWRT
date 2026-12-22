@@ -19,6 +19,7 @@ define Package/zmesh-agent
   SUBMENU:=Wireless
   TITLE:=ZMesh Controlled Router Micro-Agent (zmesh-agent)
   URL:=https://github.com/fxfall/zmesh-agent
+  DEPENDS:=+ip-bridge
 endef
 
 define Package/zmesh-agent/description

@@ -9,9 +9,7 @@ DTC_FLAGS := $(filter-out -Wno-graph_child_address,$(DTC_FLAGS))
 KERNEL_LOADADDR := 0x80200000
 KERNEL_ENTRY := 0x80200000
 
-ZTE_WIFI_MESH_PACKAGES := \
-	prplmesh \
-	prplmesh-helper
+ZTE_WIFI_MESH_PACKAGES := zmesh-agent
 
 DEVICE_VARS += ZTE_ONU_HEADER_LAYOUT
 
