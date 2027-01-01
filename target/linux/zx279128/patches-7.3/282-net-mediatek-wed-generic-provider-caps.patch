@@ -207,17 +207,75 @@ Signed-off-by: ZWRT Engineering <dev@zwrt.org>
  #else
  static inline bool mtk_wed_device_active(struct mtk_wed_device *dev)
  {
-@@ -328,6 +459,13 @@
+@@ -328,6 +459,71 @@
  #define mtk_wed_device_rro_rx_ring_setup(_dev, _ring, _regs) -ENODEV
  #define mtk_wed_device_msdu_pg_rx_ring_setup(_dev, _ring, _regs) -ENODEV
  #define mtk_wed_device_ind_rx_ring_setup(_dev, _regs) -ENODEV
-+#define mtk_wed_device_direct_tx_has_space(_dev, _ring) true
-+#define mtk_wed_device_direct_tx_enqueue(_dev, _ring, _txwi, _tlen, _sdma, _slen) -ENODEV
-+#define mtk_wed_device_host_txfree(_dev, _tok) do {} while (0)
-+#define mtk_wed_device_sta_update(_dev, _info) 0
-+#define mtk_wed_device_tx_ba_notify(_dev, _wcid, _tid, _start) do {} while (0)
-+#define mtk_wed_device_rx_ba_cmd(_dev, _args) (-EOPNOTSUPP)
-+#define mtk_wed_device_mlo_links_update(_dev, _mlo) 0
++static inline bool
++mtk_wed_device_direct_tx_has_space(struct mtk_wed_device *dev, int ring)
++{
++	(void)dev;
++	(void)ring;
++	return true;
++}
++
++static inline int
++mtk_wed_device_direct_tx_enqueue(struct mtk_wed_device *dev, int ring,
++				 const void *txwi, u32 txwi_len,
++				 dma_addr_t skb_dma, u32 skb_len)
++{
++	(void)dev;
++	(void)ring;
++	(void)txwi;
++	(void)txwi_len;
++	(void)skb_dma;
++	(void)skb_len;
++	return -ENODEV;
++}
++
++static inline void
++mtk_wed_device_host_txfree(struct mtk_wed_device *dev, u16 token_id)
++{
++	(void)dev;
++	(void)token_id;
++}
++
++static inline int
++mtk_wed_device_sta_update(struct mtk_wed_device *dev,
++			  const struct mtk_wed_sta_info *info)
++{
++	(void)dev;
++	(void)info;
++	return 0;
++}
++
++static inline void
++mtk_wed_device_tx_ba_notify(struct mtk_wed_device *dev, u16 wcid, u8 tid,
++			    bool start)
++{
++	(void)dev;
++	(void)wcid;
++	(void)tid;
++	(void)start;
++}
++
++static inline int
++mtk_wed_device_rx_ba_cmd(struct mtk_wed_device *dev,
++			 struct mtk_wed_rx_ba_args *args)
++{
++	(void)dev;
++	(void)args;
++	return -EOPNOTSUPP;
++}
++
++static inline int
++mtk_wed_device_mlo_links_update(struct mtk_wed_device *dev,
++				const struct mtk_wed_mlo_link_info *mlo)
++{
++	(void)dev;
++	(void)mlo;
++	return 0;
++}
  #endif
  
  #endif
